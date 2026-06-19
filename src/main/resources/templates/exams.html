@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Browse Exams — ExamEdge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #f2f5fb;
+            --white: #ffffff;
+            --navy: #1a2744;
+            --navy-mid: #2d3f6b;
+            --navy-light: #3d5494;
+            --gold: #c8973a;
+            --gold-light: #e8b860;
+            --gold-pale: #fdf3e3;
+            --text: #1a2744;
+            --text-mid: #3d4f6b;
+            --muted: #7a8aaa;
+            --border: #dde3f0;
+            --surface: #eef1f8;
+            --green: #1a8a5a;
+            --green-bg: #e6f5ee;
+            --red: #c0392b;
+            --red-bg: #fdf0ee;
+            --blue: #1a5fa8;
+            --blue-bg: #e6eef8;
+            --purple: #6b3fa0;
+            --purple-bg: #f0eafa;
+            --shadow-sm: 0 1px 3px rgba(26,39,68,0.07), 0 1px 2px rgba(26,39,68,0.04);
+            --shadow-md: 0 4px 14px rgba(26,39,68,0.09);
+            --shadow-lg: 0 12px 36px rgba(26,39,68,0.12);
+            --sidebar-w: 268px;
+        }
+        body { background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-w); min-height: 100vh;
+            background: var(--navy);
+            display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; z-index: 50;
+        }
+        .sidebar-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem; font-weight: 700;
+            color: #fff; text-decoration: none;
+            display: flex; align-items: center; gap: 10px;
+            padding: 24px 24px 22px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-logo-badge {
+            background: rgba(200,151,58,0.25); color: var(--gold-light);
+            padding: 2px 7px; border-radius: 4px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+        }
+        .sidebar-section-label {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em;
+            text-transform: uppercase; color: rgba(255,255,255,0.3);
+            padding: 22px 24px 9px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 11px 20px; margin: 2px 10px;
+            border-radius: 10px; text-decoration: none;
+            color: rgba(255,255,255,0.55); font-size: 0.9rem; font-weight: 600;
+            transition: all 0.18s;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+        .nav-item.active { background: rgba(200,151,58,0.18); color: var(--gold-light); }
+        .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 16px 10px 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .user-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 14px; border-radius: 10px;
+            background: rgba(255,255,255,0.06); margin-bottom: 6px;
+        }
+        .user-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--navy-light));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.82rem; color: #fff; flex-shrink: 0;
+            border: 2px solid rgba(200,151,58,0.4);
+        }
+        .user-info .user-name { font-size: 0.86rem; font-weight: 700; color: #fff; }
+        .user-info .user-email { font-size: 0.73rem; color: rgba(255,255,255,0.4); margin-top: 1px; }
+        .logout-btn {
+            display: flex; align-items: center; gap: 9px;
+            padding: 9px 14px; border-radius: 10px;
+            color: rgba(255,255,255,0.4); font-size: 0.86rem; font-weight: 600;
+            text-decoration: none; transition: all 0.18s; width: 100%;
+        }
+        .logout-btn:hover { background: rgba(192,57,43,0.12); color: #e88; }
+
+        /* MAIN */
+        .main { margin-left: var(--sidebar-w); flex: 1; padding: 44px 52px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+        .page-heading { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; color: var(--navy); }
+        .page-sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+        /* ALERTS */
+        .alert {
+            padding: 13px 18px; border-radius: 12px; font-size: 0.88rem; font-weight: 600;
+            margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+        }
+        .alert-success { background: var(--green-bg); border: 1px solid rgba(26,138,90,0.2); color: var(--green); }
+        .alert-error   { background: var(--red-bg);   border: 1px solid rgba(192,57,43,0.2); color: var(--red); }
+
+        /* FILTER TABS */
+        .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px; }
+        .tab {
+            padding: 8px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+            border: 1.5px solid var(--border); background: var(--white);
+            color: var(--muted); cursor: pointer; transition: all 0.18s;
+            box-shadow: var(--shadow-sm);
+        }
+        .tab:hover { border-color: var(--navy); color: var(--navy); }
+        .tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+        /* SECTION HEADERS */
+        .section-header {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.72rem; font-weight: 800;
+            color: var(--muted); letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin: 44px 0 20px;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .section-header::before {
+            content: ''; display: inline-block;
+            width: 20px; height: 2.5px;
+            background: var(--gold); border-radius: 2px;
+        }
+        .section-header::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        /* EXAM CARDS GRID */
+        .exams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .exam-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 18px; padding: 26px;
+            display: flex; flex-direction: column;
+            transition: all 0.22s;
+            box-shadow: var(--shadow-sm);
+        }
+        .exam-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(200,151,58,0.3);
+        }
+
+        .card-top {
+            display: flex; align-items: flex-start;
+            justify-content: space-between; margin-bottom: 16px;
+        }
+        .card-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+        .category-badge {
+            padding: 4px 11px; border-radius: 999px;
+            font-size: 0.7rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .cat-civil    { background: var(--blue-bg);   color: var(--blue); }
+        .cat-banking  { background: var(--green-bg);  color: var(--green); }
+        .cat-govt     { background: var(--gold-pale);  color: #a07020; }
+        .cat-defence  { background: var(--red-bg);    color: var(--red); }
+        .cat-railway  { background: var(--purple-bg); color: var(--purple); }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.08rem; font-weight: 700;
+            color: var(--navy); margin-bottom: 6px;
+        }
+        .card-full-name { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
+        .card-desc { color: var(--text-mid); font-size: 0.86rem; line-height: 1.65; flex: 1; margin-bottom: 18px; }
+
+        .card-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .meta-item {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 0.76rem; color: var(--muted); font-weight: 600;
+        }
+        .meta-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+
+        .card-btn-row { display: flex; gap: 9px; margin-top: auto; }
+
+        .syllabus-btn {
+            flex: 0 0 auto;
+            padding: 11px 14px;
+            background: var(--surface);
+            color: var(--navy-mid);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+        }
+        .syllabus-btn:hover { background: var(--border); border-color: var(--navy); color: var(--navy); }
+
+        .enroll-btn {
+            flex: 1; padding: 12px;
+            background: var(--navy); color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem; font-weight: 700;
+            border: none; border-radius: 10px; cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            box-shadow: 0 3px 10px rgba(26,39,68,0.18);
+        }
+        .enroll-btn:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,39,68,0.22); }
+        .enroll-btn:disabled {
+            background: var(--green-bg); color: var(--green);
+            border: 1.5px solid rgba(26,138,90,0.25);
+            cursor: not-allowed; transform: none; box-shadow: none;
+            font-size: 0.82rem;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(26,39,68,0.5);
+            backdrop-filter: blur(6px);
+            z-index: 200; align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 22px; padding: 36px 40px;
+            max-width: 560px; width: 90%; max-height: 82vh; overflow-y: auto;
+            position: relative;
+            box-shadow: 0 24px 64px rgba(26,39,68,0.22);
+        }
+        .modal::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--navy), var(--gold), var(--navy-light));
+            border-radius: 22px 22px 0 0;
+        }
+        .modal-close {
+            position: absolute; top: 20px; right: 22px;
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--muted); width: 32px; height: 32px; border-radius: 8px;
+            font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.18s;
+        }
+        .modal-close:hover { background: var(--border); color: var(--navy); }
+        .modal-exam-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem; font-weight: 700;
+            color: var(--navy); margin-bottom: 4px;
+        }
+        .modal-subtitle { color: var(--muted); font-size: 0.83rem; margin-bottom: 28px; font-weight: 500; }
+        .syllabus-section { margin-bottom: 22px; }
+        .syllabus-section-title {
+            font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.12em; color: var(--gold);
+            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .syllabus-section-title::before { content: ''; display: inline-block; width: 18px; height: 2px; background: var(--gold); }
+        .syllabus-topics { display: flex; flex-wrap: wrap; gap: 7px; }
+        .topic-chip {
+            padding: 5px 13px; border-radius: 999px;
+            background: var(--surface); border: 1px solid var(--border);
+            font-size: 0.79rem; color: var(--text-mid); font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 28px 20px; }
+            .exams-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <a href="/" class="sidebar-logo">ExamEdge <span class="sidebar-logo-badge">BETA</span></a>
+    <div class="sidebar-section-label">Navigation</div>
+    <a href="/dashboard" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="/exams" class="nav-item active"><span class="nav-icon">📋</span> Browse Exams</a>
+    <div class="sidebar-bottom">
+        <div class="user-card">
+            <div class="user-avatar" th:text="${#strings.substring(user.name, 0, 2).toUpperCase()}">US</div>
+            <div class="user-info">
+                <div class="user-name" th:text="${user.name}">Student Name</div>
+                <div class="user-email" th:text="${user.email}">email@example.com</div>
+            </div>
+        </div>
+        <a href="/logout" class="logout-btn">🚪 Logout</a>
+    </div>
+</aside>
+
+<!-- SYLLABUS MODAL -->
+<div class="modal-overlay" id="syllabusModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-exam-name" id="modalExamName">Exam</div>
+        <div class="modal-subtitle" id="modalExamSub">Syllabus Overview</div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1 class="page-heading">Browse Exams</h1>
+            <p class="page-sub">Choose from India's top competitive exams and enroll instantly</p>
+        </div>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success">✅ <span th:text="${successMsg}"></span></div>
+    <div th:if="${errorMsg}"   class="alert alert-error">⚠️ <span th:text="${errorMsg}"></span></div>
+
+    <!-- FILTER TABS -->
+    <div class="filter-tabs">
+        <div class="tab active">All Exams</div>
+        <div class="tab">Civil Services</div>
+        <div class="tab">Banking</div>
+        <div class="tab">Central Govt</div>
+        <div class="tab">Railway</div>
+        <div class="tab">Defence</div>
+    </div>
+
+    <!-- CIVIL SERVICES -->
+    <div class="section-header">Civil Services</div>
+    <div class="exams-grid">
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--blue-bg);">🏛️</div>
+                <span class="category-badge cat-civil">Civil Services</span>
+            </div>
+            <div class="card-title">UPSC CSE</div>
+            <div class="card-full-name">Union Public Service Commission — Civil Services Exam</div>
+            <p class="card-desc">The most prestigious exam in India for IAS, IPS, IFS, and 24 other All India and Central Services positions.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 21–32</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('UPSC Civil Services Exam (CSE)', 'Union Public Service Commission', 'upsc')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="UPSC Civil Services Exam (CSE)"/>
+                    <input type="hidden" name="examCategory" value="Civil Services"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'UPSC Civil Services Exam (CSE)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'UPSC Civil Services Exam (CSE)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--blue-bg);">🏢</div>
+                <span class="category-badge cat-civil">Civil Services</span>
+            </div>
+            <div class="card-title">MPSC State Services</div>
+            <div class="card-full-name">Maharashtra Public Service Commission</div>
+            <p class="card-desc">State-level civil services for Class A &amp; B government positions in Maharashtra including Deputy Collector, DSP and more.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 19–38</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('MPSC State Services Exam', 'Maharashtra Public Service Commission', 'mpsc')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="MPSC State Services Exam"/>
+                    <input type="hidden" name="examCategory" value="Civil Services"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'MPSC State Services Exam')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'MPSC State Services Exam') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BANKING -->
+    <div class="section-header">Banking &amp; Finance</div>
+    <div class="exams-grid">
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--green-bg);">🏦</div>
+                <span class="category-badge cat-banking">Banking</span>
+            </div>
+            <div class="card-title">IBPS PO</div>
+            <div class="card-full-name">Institute of Banking Personnel Selection — Probationary Officer</div>
+            <p class="card-desc">Recruitment for Probationary Officer / Management Trainee posts in participating public sector banks across India.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 20–30</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('IBPS PO (Probationary Officer)', 'Institute of Banking Personnel Selection', 'ibps_po')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="IBPS PO (Probationary Officer)"/>
+                    <input type="hidden" name="examCategory" value="Banking"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'IBPS PO (Probationary Officer)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'IBPS PO (Probationary Officer)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--green-bg);">📑</div>
+                <span class="category-badge cat-banking">Banking</span>
+            </div>
+            <div class="card-title">IBPS Clerk</div>
+            <div class="card-full-name">Institute of Banking Personnel Selection — Clerical Cadre</div>
+            <p class="card-desc">Clerical-level positions in nationalized banks. High vacancy count makes this one of the most sought-after banking exams.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 20–28</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('IBPS Clerk (Clerical Cadre)', 'Institute of Banking Personnel Selection', 'ibps_clerk')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="IBPS Clerk (Clerical Cadre)"/>
+                    <input type="hidden" name="examCategory" value="Banking"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'IBPS Clerk (Clerical Cadre)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'IBPS Clerk (Clerical Cadre)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--green-bg);">🏧</div>
+                <span class="category-badge cat-banking">Banking</span>
+            </div>
+            <div class="card-title">SBI PO</div>
+            <div class="card-full-name">State Bank of India — Probationary Officer</div>
+            <p class="card-desc">One of the most prestigious banking exams for Probationary Officers in India's largest public sector bank.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 21–30</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('SBI PO (Probationary Officer)', 'State Bank of India', 'sbi_po')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="SBI PO (Probationary Officer)"/>
+                    <input type="hidden" name="examCategory" value="Banking"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'SBI PO (Probationary Officer)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'SBI PO (Probationary Officer)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CENTRAL GOVT -->
+    <div class="section-header">Central Government</div>
+    <div class="exams-grid">
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--gold-pale);">📊</div>
+                <span class="category-badge cat-govt">Central Govt</span>
+            </div>
+            <div class="card-title">SSC CGL</div>
+            <div class="card-full-name">Staff Selection Commission — Combined Graduate Level</div>
+            <p class="card-desc">Recruitment for Group B and C posts in various Ministries, Departments and Organizations of the Central Government.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 18–32</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('SSC CGL (Combined Graduate Level)', 'Staff Selection Commission', 'ssc_cgl')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="SSC CGL (Combined Graduate Level)"/>
+                    <input type="hidden" name="examCategory" value="Central Government"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'SSC CGL (Combined Graduate Level)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'SSC CGL (Combined Graduate Level)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--gold-pale);">📂</div>
+                <span class="category-badge cat-govt">Central Govt</span>
+            </div>
+            <div class="card-title">SSC CHSL</div>
+            <div class="card-full-name">Staff Selection Commission — Combined Higher Secondary Level</div>
+            <p class="card-desc">Recruitment for Lower Division Clerk, Junior Secretariat Assistant, Postal and Sorting Assistants in Central Departments.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Annual</div>
+                <div class="meta-item"><span class="meta-dot"></span> 12th Pass</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 18–27</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('SSC CHSL (Combined Higher Secondary Level)', 'Staff Selection Commission', 'ssc_chsl')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="SSC CHSL (Combined Higher Secondary Level)"/>
+                    <input type="hidden" name="examCategory" value="Central Government"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'SSC CHSL (Combined Higher Secondary Level)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'SSC CHSL (Combined Higher Secondary Level)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RAILWAY -->
+    <div class="section-header">Railway</div>
+    <div class="exams-grid">
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--purple-bg);">🚂</div>
+                <span class="category-badge cat-railway">Railway</span>
+            </div>
+            <div class="card-title">RRB NTPC</div>
+            <div class="card-full-name">Railway Recruitment Board — Non Technical Popular Categories</div>
+            <p class="card-desc">For graduate and undergraduate level posts in Indian Railways including Junior Clerk, Traffic Assistant, Goods Guard and more.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Periodic</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 18–33</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('RRB NTPC (Non Technical Popular Categories)', 'Railway Recruitment Board', 'rrb_ntpc')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="RRB NTPC (Non Technical Popular Categories)"/>
+                    <input type="hidden" name="examCategory" value="Railway"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'RRB NTPC (Non Technical Popular Categories)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'RRB NTPC (Non Technical Popular Categories)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--purple-bg);">🛤️</div>
+                <span class="category-badge cat-railway">Railway</span>
+            </div>
+            <div class="card-title">RRB Group D</div>
+            <div class="card-full-name">Railway Recruitment Board — Group D Level 1</div>
+            <p class="card-desc">Level 1 posts across various Railway departments including Track Maintainer, Gateman, Pointsman, Helper and Porter.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Periodic</div>
+                <div class="meta-item"><span class="meta-dot"></span> 10th Pass</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 18–33</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('RRB Group D (Level 1)', 'Railway Recruitment Board', 'rrb_groupd')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="RRB Group D (Level 1)"/>
+                    <input type="hidden" name="examCategory" value="Railway"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'RRB Group D (Level 1)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'RRB Group D (Level 1)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DEFENCE -->
+    <div class="section-header">Defence</div>
+    <div class="exams-grid">
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--red-bg);">🛡️</div>
+                <span class="category-badge cat-defence">Defence</span>
+            </div>
+            <div class="card-title">NDA</div>
+            <div class="card-full-name">National Defence Academy Exam</div>
+            <p class="card-desc">Entrance examination for admission to Army, Navy and Air Force wings of the NDA and Naval Academy. Conducted by UPSC.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Twice a Year</div>
+                <div class="meta-item"><span class="meta-dot"></span> 12th Pass</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 16.5–19.5</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('NDA (National Defence Academy)', 'National Defence Academy Exam', 'nda')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="NDA (National Defence Academy)"/>
+                    <input type="hidden" name="examCategory" value="Defence"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'NDA (National Defence Academy)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'NDA (National Defence Academy)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="exam-card">
+            <div class="card-top">
+                <div class="card-icon" style="background:var(--red-bg);">⚔️</div>
+                <span class="category-badge cat-defence">Defence</span>
+            </div>
+            <div class="card-title">CDS</div>
+            <div class="card-full-name">Combined Defence Services Exam</div>
+            <p class="card-desc">UPSC exam for admission to IMA, INA, AFA, and Officers' Training Academy for graduate candidates aspiring for officer rank.</p>
+            <div class="card-meta">
+                <div class="meta-item"><span class="meta-dot"></span> Twice a Year</div>
+                <div class="meta-item"><span class="meta-dot"></span> Graduate Required</div>
+                <div class="meta-item"><span class="meta-dot"></span> Age: 19–25</div>
+            </div>
+            <div class="card-btn-row">
+                <button class="syllabus-btn" onclick="showSyllabus('CDS (Combined Defence Services)', 'Combined Defence Services Exam', 'cds')">📖 Syllabus</button>
+                <form th:action="@{/enroll}" method="post" style="flex:1;">
+                    <input type="hidden" name="examName" value="CDS (Combined Defence Services)"/>
+                    <input type="hidden" name="examCategory" value="Defence"/>
+                    <button type="submit" class="enroll-btn"
+                        th:disabled="${#lists.contains(enrollments.![examName], 'CDS (Combined Defence Services)')}"
+                        th:text="${#lists.contains(enrollments.![examName], 'CDS (Combined Defence Services)') ? '✓ Already Enrolled' : '⚡ Enroll Now'}">
+                    ⚡ Enroll Now</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <div style="height: 48px;"></div>
+</main>
+
+<script>
+const syllabusData = {
+    upsc: { sections: [
+        { title: "Prelims — Paper I (GS)", topics: ["Indian History & Culture","Indian & World Geography","Indian Polity & Governance","Economic & Social Development","Environment & Ecology","General Science","Current Events"] },
+        { title: "Prelims — Paper II (CSAT)", topics: ["Comprehension","Logical Reasoning & Analytical Ability","Decision Making","General Mental Ability","Basic Numeracy","Data Interpretation"] },
+        { title: "Mains — GS Papers", topics: ["Indian Heritage & Culture","Modern Indian History","World History","Indian Society","Governance & Constitution","Social Justice","International Relations","Indian Economy","Technology, Biodiversity, Security","Disaster Management","Ethics & Integrity"] },
+        { title: "Optional Subject", topics: ["Any one subject from 48 optional subjects (e.g. History, Geography, Sociology, Public Admin, etc.)"] }
+    ]},
+    mpsc: { sections: [
+        { title: "General Studies Paper I", topics: ["History of Maharashtra","Geography of Maharashtra","Indian Polity","Indian Economy","Science & Technology","Current Affairs"] },
+        { title: "General Studies Paper II (CSAT)", topics: ["Comprehension","Interpersonal & Communication Skills","Logical Reasoning","Decision Making","General Mental Ability","Basic Numeracy"] },
+        { title: "Mains Papers", topics: ["Marathi Language","English Language","History & Geography (Maharashtra & India)","Indian Constitution & Governance","Maharashtra Economy","Science, Technology & Environment"] }
+    ]},
+    ibps_po: { sections: [
+        { title: "Prelims", topics: ["English Language","Quantitative Aptitude","Reasoning Ability"] },
+        { title: "Mains", topics: ["Reasoning & Computer Aptitude","English Language","Data Analysis & Interpretation","General Economy & Banking Awareness","Letter Writing & Essay (Descriptive)"] },
+        { title: "Interview", topics: ["Banking Knowledge","Current Affairs","HR & Situational Questions"] }
+    ]},
+    ibps_clerk: { sections: [
+        { title: "Prelims", topics: ["English Language","Numerical Ability","Reasoning Ability"] },
+        { title: "Mains", topics: ["General / Financial Awareness","English Language","Reasoning Ability & Computer Aptitude","Quantitative Aptitude"] }
+    ]},
+    sbi_po: { sections: [
+        { title: "Prelims", topics: ["English Language","Quantitative Aptitude","Reasoning Ability"] },
+        { title: "Mains — Objective", topics: ["Reasoning & Computer Aptitude","Data Analysis & Interpretation","General / Economy / Banking Awareness","English Language"] },
+        { title: "Mains — Descriptive", topics: ["Letter Writing","Essay Writing"] },
+        { title: "Group Exercise & Interview", topics: ["Group Discussion","Personal Interview","Banking Awareness"] }
+    ]},
+    ssc_cgl: { sections: [
+        { title: "Tier 1 (Prelims)", topics: ["General Intelligence & Reasoning","General Awareness","Quantitative Aptitude","English Comprehension"] },
+        { title: "Tier 2 (Mains)", topics: ["Mathematical Abilities","Reasoning & General Intelligence","English Language & Comprehension","General Awareness","Computer Knowledge Module","Statistics (for specific posts)","Finance & Accounting (for specific posts)"] }
+    ]},
+    ssc_chsl: { sections: [
+        { title: "Tier 1 (CBE)", topics: ["English Language","General Intelligence","Quantitative Aptitude (Basic)","General Awareness"] },
+        { title: "Tier 2 (Descriptive)", topics: ["Essay Writing (200–250 words)","Letter / Application Writing (150–200 words)"] }
+    ]},
+    rrb_ntpc: { sections: [
+        { title: "CBT Stage 1", topics: ["Mathematics","General Intelligence & Reasoning","General Awareness & Current Affairs"] },
+        { title: "CBT Stage 2", topics: ["Mathematics (Advanced)","General Intelligence & Reasoning","General Awareness & Current Affairs (Expanded)"] },
+        { title: "Skill / Typing Test", topics: ["Typing Test (for relevant posts)","Computer-Based Aptitude Test (for Traffic Asst. / Station Master)"] }
+    ]},
+    rrb_groupd: { sections: [
+        { title: "CBT (Single Stage)", topics: ["Mathematics","General Intelligence & Reasoning","General Science","General Awareness & Current Affairs"] },
+        { title: "Physical Efficiency Test (PET)", topics: ["Running — 1000m in 4 min 15 sec (male) / 5 min 40 sec (female)","Weight Lifting — 35 kg (male) / 20 kg (female) for 2 minutes"] }
+    ]},
+    nda: { sections: [
+        { title: "Mathematics (Paper I)", topics: ["Algebra","Matrices & Determinants","Trigonometry","Analytical Geometry (2D & 3D)","Differential Calculus","Integral Calculus","Differential Equations","Vector Algebra","Statistics & Probability"] },
+        { title: "General Ability Test (Paper II)", topics: ["English — Grammar, Vocabulary, Comprehension","Physics","Chemistry","General Science","History & Freedom Struggle","Geography","Current Events & General Knowledge"] }
+    ]},
+    cds: { sections: [
+        { title: "English", topics: ["Spotting Errors","Sentence Arrangement","Synonyms & Antonyms","Fill in the Blanks","Comprehension","Ordering of Words in a Sentence"] },
+        { title: "General Knowledge", topics: ["Current Affairs","Indian History","Geography","Indian Polity","Science & Technology","Economics","Defence & Security"] },
+        { title: "Elementary Mathematics (IMA/INA/AFA only)", topics: ["Number System","Arithmetic","Algebra","Mensuration","Geometry","Statistics","Trigonometry"] }
+    ]}
+};
+
+function showSyllabus(examName, examSub, key) {
+    document.getElementById('modalExamName').textContent = examName;
+    document.getElementById('modalExamSub').textContent = examSub + ' — Syllabus Overview';
+    const data = syllabusData[key];
+    let html = '';
+    if (data) {
+        data.sections.forEach(sec => {
+            html += `<div class="syllabus-section">
+                <div class="syllabus-section-title">${sec.title}</div>
+                <div class="syllabus-topics">
+                    ${sec.topics.map(t => `<span class="topic-chip">${t}</span>`).join('')}
+                </div>
+            </div>`;
+        });
+    } else {
+        html = '<p style="color:var(--muted)">Syllabus coming soon.</p>';
+    }
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('syllabusModal').classList.add('open');
+}
+
+function closeModal() {
+    document.getElementById('syllabusModal').classList.remove('open');
+}
+document.getElementById('syllabusModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+
+</body>
+</html>

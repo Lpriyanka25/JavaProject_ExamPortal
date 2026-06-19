@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login — ExamEdge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #f7f8fc;
+            --white: #ffffff;
+            --navy: #1a2744;
+            --navy-mid: #2d3f6b;
+            --gold: #c8973a;
+            --gold-light: #e8b860;
+            --gold-pale: #fdf3e3;
+            --text: #1a2744;
+            --text-mid: #3d4f6b;
+            --muted: #7a8aaa;
+            --border: #dde3f0;
+            --surface: #eef1f8;
+            --red: #c0392b;
+            --red-bg: #fdf0ee;
+            --shadow-sm: 0 1px 3px rgba(26,39,68,0.08);
+            --shadow-md: 0 4px 16px rgba(26,39,68,0.10);
+            --shadow-lg: 0 12px 40px rgba(26,39,68,0.13);
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 60px; height: 68px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.45rem; font-weight: 700;
+            color: var(--navy); text-decoration: none;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo-badge {
+            background: var(--navy); color: var(--gold-light);
+            padding: 2px 8px; border-radius: 4px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+        }
+        .nav-right { font-size: 0.88rem; color: var(--muted); }
+        .nav-right a { color: var(--navy); text-decoration: none; font-weight: 700; }
+        .nav-right a:hover { color: var(--gold); }
+
+        .page-wrap {
+            flex: 1; display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: calc(100vh - 68px);
+        }
+
+        /* FORM SIDE */
+        .form-side {
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 70px 80px;
+            background: var(--white);
+        }
+        .form-header { margin-bottom: 40px; }
+        .form-tag {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--gold);
+            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .form-tag::before { content: ''; display: inline-block; width: 24px; height: 2px; background: var(--gold); }
+        .form-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem; font-weight: 700;
+            color: var(--navy); margin-bottom: 8px; letter-spacing: -0.01em;
+        }
+        .form-subtitle { color: var(--muted); font-size: 0.93rem; line-height: 1.6; }
+
+        .alert {
+            padding: 14px 18px; border-radius: 10px;
+            font-size: 0.88rem; font-weight: 600;
+            margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+            background: var(--red-bg);
+            border: 1px solid rgba(192,57,43,0.2);
+            color: var(--red);
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
+        label {
+            font-size: 0.78rem; font-weight: 700;
+            color: var(--text-mid);
+            letter-spacing: 0.06em; text-transform: uppercase;
+        }
+        .input-wrap { position: relative; }
+        .input-icon {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); font-size: 1rem;
+            color: var(--muted);
+        }
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px; color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.93rem;
+            padding: 13px 16px 13px 44px;
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(26,39,68,0.07);
+            background: var(--white);
+        }
+        input::placeholder { color: #b0bbd0; }
+
+        .btn-submit {
+            width: 100%; padding: 15px;
+            background: var(--navy); color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.97rem; font-weight: 700;
+            border: none; border-radius: 10px; cursor: pointer;
+            margin-top: 8px; transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(26,39,68,0.22);
+        }
+        .btn-submit:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(26,39,68,0.28); }
+
+        .form-footer { text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--muted); }
+        .form-footer a { color: var(--navy); text-decoration: none; font-weight: 700; }
+        .form-footer a:hover { color: var(--gold); }
+
+        /* VISUAL SIDE */
+        .visual-side {
+            background: var(--navy);
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 80px 64px;
+            position: relative; overflow: hidden;
+        }
+        .visual-side::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                radial-gradient(circle at 90% 10%, rgba(200,151,58,0.18) 0%, transparent 45%),
+                radial-gradient(circle at 10% 90%, rgba(61,84,148,0.4) 0%, transparent 50%);
+        }
+        /* decorative grid */
+        .visual-grid {
+            position: absolute; inset: 0; overflow: hidden; opacity: 0.04;
+            background-image: linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .visual-inner { position: relative; z-index: 1; }
+        .v-tag {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--gold-light);
+            margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+        }
+        .v-tag::before { content: ''; display: inline-block; width: 24px; height: 2px; background: var(--gold-light); }
+        .v-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem; font-weight: 700;
+            color: #fff; margin-bottom: 14px; line-height: 1.2;
+        }
+        .v-title em { font-style: italic; color: var(--gold-light); }
+        .v-sub { color: rgba(255,255,255,0.55); line-height: 1.75; margin-bottom: 44px; font-size: 0.95rem; }
+
+        .exam-pills { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 44px; }
+        .pill {
+            padding: 7px 15px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.5);
+            transition: all 0.2s;
+        }
+        .pill.active {
+            background: rgba(200,151,58,0.18);
+            border-color: rgba(200,151,58,0.4);
+            color: var(--gold-light);
+        }
+
+        .testimonial {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px; padding: 24px;
+        }
+        .t-stars { color: var(--gold-light); font-size: 0.85rem; margin-bottom: 12px; letter-spacing: 2px; }
+        .t-text { font-size: 0.9rem; line-height: 1.7; color: rgba(255,255,255,0.7); margin-bottom: 18px; }
+        .t-text strong { color: #fff; }
+        .t-author { display: flex; align-items: center; gap: 12px; }
+        .t-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--navy-mid));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.82rem; color: #fff;
+            border: 2px solid rgba(200,151,58,0.4);
+        }
+        .t-name { font-weight: 700; font-size: 0.88rem; color: #fff; }
+        .t-role { font-size: 0.76rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+        @media (max-width: 900px) {
+            .page-wrap { grid-template-columns: 1fr; }
+            .visual-side { display: none; }
+            nav { padding: 0 24px; }
+            .form-side { padding: 48px 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">ExamEdge <span class="logo-badge">BETA</span></a>
+    <div class="nav-right">New here? <a href="/register">Create account</a></div>
+</nav>
+
+<div class="page-wrap">
+    <!-- FORM -->
+    <div class="form-side">
+        <div class="form-header">
+            <div class="form-tag">Welcome Back</div>
+            <h2 class="form-title">Sign In to ExamEdge</h2>
+            <p class="form-subtitle">Enter your credentials to access your dashboard</p>
+        </div>
+
+        <div th:if="${errorMsg}" class="alert">
+            ⚠️ <span th:text="${errorMsg}"></span>
+        </div>
+
+        <form th:action="@{/loginForm}" method="post">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-wrap">
+                    <span class="input-icon">✉️</span>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon">🔑</span>
+                    <input type="password" id="password" name="password" placeholder="Your password" required/>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Sign In →</button>
+        </form>
+
+        <p class="form-footer">
+            Don't have an account? <a href="/register">Register for free</a>
+        </p>
+    </div>
+
+    <!-- VISUAL -->
+    <div class="visual-side">
+        <div class="visual-grid"></div>
+        <div class="visual-inner">
+            <div class="v-tag">Exam Portal</div>
+            <h3 class="v-title">Access <em>20+</em> Exams<br>in One Portal</h3>
+            <p class="v-sub">Your account unlocks enrollment for India's most competitive government exams — all managed from a single dashboard.</p>
+
+            <div class="exam-pills">
+                <span class="pill active">UPSC</span>
+                <span class="pill active">MPSC</span>
+                <span class="pill">IBPS Banking</span>
+                <span class="pill active">SSC CGL</span>
+                <span class="pill">RRB Railway</span>
+                <span class="pill">NDA</span>
+                <span class="pill active">CHSL</span>
+                <span class="pill">CDS</span>
+            </div>
+
+            <div class="testimonial">
+                <div class="t-stars">★★★★★</div>
+                <p class="t-text">"ExamEdge made it so easy to enroll in UPSC and MPSC at the same time. <strong>The dashboard is clean and everything just works.</strong>"</p>
+                <div class="t-author">
+                    <div class="t-avatar">RS</div>
+                    <div>
+                        <div class="t-name">Rajesh Shinde</div>
+                        <div class="t-role">MPSC Aspirant, Pune</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

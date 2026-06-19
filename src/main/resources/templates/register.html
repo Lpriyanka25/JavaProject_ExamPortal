@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Register — ExamEdge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #f7f8fc;
+            --white: #ffffff;
+            --navy: #1a2744;
+            --navy-mid: #2d3f6b;
+            --gold: #c8973a;
+            --gold-light: #e8b860;
+            --gold-pale: #fdf3e3;
+            --text: #1a2744;
+            --text-mid: #3d4f6b;
+            --muted: #7a8aaa;
+            --border: #dde3f0;
+            --surface: #eef1f8;
+            --green: #1a8a5a;
+            --green-bg: #e6f5ee;
+            --red: #c0392b;
+            --red-bg: #fdf0ee;
+            --shadow-sm: 0 1px 3px rgba(26,39,68,0.08);
+            --shadow-md: 0 4px 16px rgba(26,39,68,0.10);
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 60px; height: 68px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.45rem; font-weight: 700;
+            color: var(--navy); text-decoration: none;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .logo-badge {
+            background: var(--navy); color: var(--gold-light);
+            padding: 2px 8px; border-radius: 4px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+        }
+        .nav-right { font-size: 0.88rem; color: var(--muted); }
+        .nav-right a { color: var(--navy); text-decoration: none; font-weight: 700; }
+        .nav-right a:hover { color: var(--gold); }
+
+        .page-wrap {
+            flex: 1; display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: calc(100vh - 68px);
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            background: var(--navy);
+            padding: 80px 64px;
+            display: flex; flex-direction: column; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .left-panel::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                radial-gradient(circle at 85% 15%, rgba(200,151,58,0.2) 0%, transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(61,84,148,0.35) 0%, transparent 50%);
+        }
+        .panel-grid {
+            position: absolute; inset: 0; overflow: hidden; opacity: 0.04;
+            background-image: linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        /* decorative dots */
+        .panel-dots {
+            position: absolute; bottom: 40px; right: 40px;
+            display: grid; grid-template-columns: repeat(6,1fr); gap: 8px;
+            opacity: 0.12;
+        }
+        .panel-dots span {
+            width: 4px; height: 4px; border-radius: 50%; background: #fff;
+            display: block;
+        }
+
+        .panel-inner { position: relative; z-index: 1; }
+        .panel-tag {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--gold-light);
+            margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+        }
+        .panel-tag::before { content: ''; display: inline-block; width: 24px; height: 2px; background: var(--gold-light); }
+        .panel-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem; font-weight: 700;
+            line-height: 1.15; margin-bottom: 18px;
+            color: #fff; letter-spacing: -0.01em;
+        }
+        .panel-title em { font-style: italic; color: var(--gold-light); }
+        .panel-sub { color: rgba(255,255,255,0.55); line-height: 1.75; font-size: 0.95rem; margin-bottom: 48px; }
+
+        .perks { display: flex; flex-direction: column; gap: 18px; }
+        .perk { display: flex; align-items: flex-start; gap: 14px; }
+        .perk-icon {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(200,151,58,0.15);
+            border: 1px solid rgba(200,151,58,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.05rem; flex-shrink: 0; margin-top: 2px;
+        }
+        .perk-text strong { color: #fff; display: block; margin-bottom: 3px; font-size: 0.9rem; font-weight: 700; }
+        .perk-text span { font-size: 0.83rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+        /* RIGHT PANEL — FORM */
+        .right-panel {
+            padding: 60px 72px;
+            display: flex; flex-direction: column; justify-content: center;
+            background: var(--white);
+        }
+        .form-header { margin-bottom: 34px; }
+        .form-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem; font-weight: 700;
+            color: var(--navy); margin-bottom: 8px; letter-spacing: -0.01em;
+        }
+        .form-subtitle { color: var(--muted); font-size: 0.93rem; }
+
+        .alert {
+            padding: 13px 18px; border-radius: 10px;
+            font-size: 0.87rem; font-weight: 600;
+            margin-bottom: 22px; display: flex; align-items: center; gap: 10px;
+        }
+        .alert-success { background: var(--green-bg); border: 1px solid rgba(26,138,90,0.2); color: var(--green); }
+        .alert-error   { background: var(--red-bg);   border: 1px solid rgba(192,57,43,0.2); color: var(--red); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label {
+            font-size: 0.78rem; font-weight: 700;
+            color: var(--text-mid); letter-spacing: 0.06em; text-transform: uppercase;
+        }
+        .input-wrap { position: relative; }
+        .input-icon {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); font-size: 1rem; color: var(--muted);
+        }
+        input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
+            width: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px; color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.93rem;
+            padding: 13px 16px 13px 44px;
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(26,39,68,0.07);
+            background: var(--white);
+        }
+        input::placeholder { color: #b0bbd0; }
+
+        .btn-submit {
+            width: 100%; padding: 15px;
+            background: var(--navy); color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.97rem; font-weight: 700;
+            border: none; border-radius: 10px; cursor: pointer;
+            margin-top: 8px; transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(26,39,68,0.22);
+        }
+        .btn-submit:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(26,39,68,0.28); }
+
+        .form-footer { text-align: center; margin-top: 20px; font-size: 0.87rem; color: var(--muted); }
+        .form-footer a { color: var(--navy); text-decoration: none; font-weight: 700; }
+        .form-footer a:hover { color: var(--gold); }
+
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            color: var(--muted); font-size: 0.76rem; font-weight: 600;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            margin: 18px 0;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        @media (max-width: 900px) {
+            .page-wrap { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            nav { padding: 0 24px; }
+            .right-panel { padding: 48px 28px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">ExamEdge <span class="logo-badge">BETA</span></a>
+    <div class="nav-right">Already have an account? <a href="/login">Sign In</a></div>
+</nav>
+
+<div class="page-wrap">
+    <!-- LEFT -->
+    <div class="left-panel">
+        <div class="panel-grid"></div>
+        <div class="panel-dots">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="panel-inner">
+            <div class="panel-tag">Join ExamEdge Today</div>
+            <h2 class="panel-title">Your Journey to <em>Success</em> Starts Here</h2>
+            <p class="panel-sub">Create your account and get instant access to UPSC, MPSC, Banking and 20+ competitive exam enrollments.</p>
+            <div class="perks">
+                <div class="perk">
+                    <div class="perk-icon">🎯</div>
+                    <div class="perk-text">
+                        <strong>Enroll in Multiple Exams</strong>
+                        <span>Browse and enroll in all major competitive exams instantly.</span>
+                    </div>
+                </div>
+                <div class="perk">
+                    <div class="perk-icon">📊</div>
+                    <div class="perk-text">
+                        <strong>Personal Dashboard</strong>
+                        <span>Track all your enrollments in one organized place.</span>
+                    </div>
+                </div>
+                <div class="perk">
+                    <div class="perk-icon">🔒</div>
+                    <div class="perk-text">
+                        <strong>Safe &amp; Secure</strong>
+                        <span>Your data is encrypted and stored safely on our servers.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+        <div class="form-header">
+            <h2 class="form-title">Create Account</h2>
+            <p class="form-subtitle">Fill in your details below to get started — it's free</p>
+        </div>
+
+        <div th:if="${successMsg}" class="alert alert-success">
+            ✅ <span th:text="${successMsg}"></span>
+        </div>
+        <div th:if="${errorMsg}" class="alert alert-error">
+            ⚠️ <span th:text="${errorMsg}"></span>
+        </div>
+
+        <form th:action="@{/registerForm}" th:object="${user}" method="post">
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label for="name">Full Name</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Rahul Sharma" required/>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="email" th:field="*{email}" placeholder="you@example.com" required/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔑</span>
+                        <input type="password" id="password" th:field="*{password}" placeholder="Min 8 characters" required/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNo">Phone Number</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">📱</span>
+                        <input type="tel" id="phoneNo" th:field="*{phoneNo}" placeholder="+91 9XXXXXXXXX" required/>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="divider">Secured by ExamEdge</div>
+
+            <button type="submit" class="btn-submit">Create My Account →</button>
+        </form>
+
+        <p class="form-footer">
+            Already have an account? <a href="/login">Sign in here</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>
